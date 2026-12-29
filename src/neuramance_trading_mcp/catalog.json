@@ -1,28 +1,35 @@
 {
   "server": {
     "name": "neuramance-trading-mcp",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "protocolVersion": "2024-11-05"
   },
   "access_links": {
+    "all_access_pass_usd": 19,
+    "all_access_pass_url": "https://edgetape.neuramance.com/go/all-access",
+    "all_access_whop_url": "https://whop.com/checkout/plan_odyl5zOmR8f5o",
+    "all_access_scope": "1 unified $19 30-day Bearer API & MCP key unlocking all 9 Neuramance APIs/MCPs (EdgeTape, FilingPulse, InsiderTape, Verify, AccessTag, TaxPacket, DirectATS, BuildoutPulse, E-Rate).",
     "free_access_pass_usd": 0,
     "free_access_pass_url": "https://whop.com/checkout/plan_HQ1oq4wOs8yhe",
     "storefront_url": "https://whop.com/neuramance/",
     "services": {
       "edgetape": {
         "mcp_url": "https://edgetape.neuramance.com/mcp",
+        "all_access_pass_url": "https://edgetape.neuramance.com/go/all-access",
         "free_url": "https://edgetape.neuramance.com/go/free",
         "trial_7d_url": "https://edgetape.neuramance.com/go/trial",
         "env_key": "EDGETAPE_API_KEY"
       },
       "filingpulse": {
         "mcp_url": "https://filingpulse.neuramance.com/mcp",
+        "all_access_pass_url": "https://filingpulse.neuramance.com/go/all-access",
         "free_url": "https://filingpulse.neuramance.com/go/free",
         "trial_7d_url": "https://filingpulse.neuramance.com/go/trial",
         "env_key": "FILINGPULSE_API_KEY"
       },
       "insidertape": {
         "mcp_url": "https://insidertape.neuramance.com/mcp",
+        "all_access_pass_url": "https://insidertape.neuramance.com/go/all-access",
         "free_url": "https://insidertape.neuramance.com/go/free",
         "trial_7d_url": "https://insidertape.neuramance.com/go/trial",
         "env_key": "INSIDERTAPE_API_KEY"
@@ -34,7 +41,7 @@
   "local_tools": [
     {
       "name": "get_neuramance_access_links",
-      "description": "Return official Neuramance read-only trading MCP endpoints, $0 Free Access Pass (no card required), 7-Day Free Trial URLs for EdgeTape, FilingPulse, and InsiderTape, and optional API key environment variable names.",
+      "description": "Return official Neuramance read-only trading MCP endpoints, $19 Unified All-Access 30-Day Pass URL (1 key unlocking all 9 Neuramance APIs/MCPs at https://edgetape.neuramance.com/go/all-access), $0 Free Access Pass (no card required), 7-Day Free Trial URLs for EdgeTape, FilingPulse, and InsiderTape, and optional API key environment variable names.",
       "inputSchema": {
         "type": "object",
         "properties": {

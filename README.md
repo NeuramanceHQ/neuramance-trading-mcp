@@ -66,10 +66,11 @@ claude mcp add neuramance-trading -- npx -y github:NeuramanceHQ/neuramance-tradi
 
 ---
 
-## Free Access Pass & 7-Day Free Trials
+## Unified $19 All-Access Pass, Free Access Pass & 7-Day Free Trials
 
-Start immediately with zero credit card or unlock higher rate limits and full feeds:
+Start immediately with zero credit card or unlock higher rate limits and full feeds across all 9 Neuramance APIs/MCPs:
 
+- **$19 Unified All-Access 30-Day Pass (1 key unlocks all 9 Neuramance APIs/MCPs, one-time, zero recurring):** https://edgetape.neuramance.com/go/all-access
 - **$0 Free Access Pass (no card required):** https://whop.com/checkout/plan_HQ1oq4wOs8yhe
 - **EdgeTape 7-Day Free Trial ($0 today, then $29/mo):** https://edgetape.neuramance.com/go/trial
 - **FilingPulse 7-Day Free Trial ($0 today, then $29/mo):** https://filingpulse.neuramance.com/go/trial

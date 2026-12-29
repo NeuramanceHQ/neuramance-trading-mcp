@@ -54,7 +54,7 @@ def post_json_rpc(
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
-        "User-Agent": "neuramance-trading-mcp/1.0.0",
+        "User-Agent": "neuramance-trading-mcp/1.0.1",
     }
     auth = resolve_auth_header(upstream, env)
     if auth:
@@ -111,6 +111,10 @@ def build_access_links_result(catalog, args):
     payload = {
         "server": catalog["server"]["name"],
         "version": catalog["server"]["version"],
+        "all_access_pass_usd": access["all_access_pass_usd"],
+        "all_access_pass_url": access["all_access_pass_url"],
+        "all_access_whop_url": access["all_access_whop_url"],
+        "all_access_scope": access["all_access_scope"],
         "free_access_pass_usd": access["free_access_pass_usd"],
         "free_access_pass_url": access["free_access_pass_url"],
         "storefront_url": access["storefront_url"],
@@ -280,6 +284,7 @@ class McpBridge:
                                         "error": str(exc),
                                         "service": upstream["id"],
                                         "endpoint": upstream["url"],
+                                        "all_access_pass_url": self.catalog["access_links"]["all_access_pass_url"],
                                         "free_access_pass_url": self.catalog["access_links"]["free_access_pass_url"],
                                     }
                                 ),

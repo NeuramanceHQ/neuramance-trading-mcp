@@ -101,6 +101,9 @@ class TestNeuramanceTradingMcp(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "get_neuramance_access_links", "arguments": {"service": "filingpulse"}}}
         )
         data = json.loads(local["result"]["content"][0]["text"])
+        self.assertEqual(data["all_access_pass_usd"], 19)
+        self.assertEqual(data["all_access_pass_url"], "https://edgetape.neuramance.com/go/all-access")
+        self.assertEqual(data["all_access_whop_url"], "https://whop.com/checkout/plan_odyl5zOmR8f5o")
         self.assertEqual(data["free_access_pass_url"], "https://whop.com/checkout/plan_HQ1oq4wOs8yhe")
         self.assertEqual(data["services"]["filingpulse"]["trial_7d_url"], "https://filingpulse.neuramance.com/go/trial")
         self.assertEqual(list(data["services"].keys()), ["filingpulse"])

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neuramance-trading-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-dependency read-only MCP stdio bridge for Neuramance EdgeTape, FilingPulse, and InsiderTape market intelligence endpoints."
 readme = "README.md"
 license = { text = "MIT" }
