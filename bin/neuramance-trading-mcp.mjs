@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -386,9 +386,17 @@ export function runStdio(bridge, input = process.stdin, output = process.stdout)
   });
 }
 
-const isDirectRun =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+function isEntryModule() {
+  if (!process.argv[1]) {
+    return false;
+  }
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+}
 
-if (isDirectRun) {
+if (isEntryModule()) {
   runStdio(createBridge());
 }

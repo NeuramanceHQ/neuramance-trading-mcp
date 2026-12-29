@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { PassThrough } from "node:stream";
 import test from "node:test";
 import { createBridge, encodeFrame, loadCatalog, runStdio } from "../bin/neuramance-trading-mcp.mjs";
@@ -165,4 +169,20 @@ test("local get_neuramance_access_links and both NDJSON and Content-Length stdio
   assert.ok(rawOut.includes('{"jsonrpc":"2.0","id":1,"result":{}}\n'));
   assert.ok(rawOut.includes("Content-Length: "));
   assert.ok(rawOut.includes('{"jsonrpc":"2.0","id":2,"result":{}}'));
+});
+
+test("symlinked npx bin entrypoint executes stdio server", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mcp-symlink-test-"));
+  try {
+    const linkPath = join(dir, "neuramance-trading-mcp");
+    symlinkSync(resolve("bin/neuramance-trading-mcp.mjs"), linkPath);
+    const out = execFileSync(process.execPath, [linkPath], {
+      input: '{"jsonrpc":"2.0","id":99,"method":"ping"}\n',
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    assert.deepEqual(JSON.parse(out.trim()), { jsonrpc: "2.0", id: 99, result: {} });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
