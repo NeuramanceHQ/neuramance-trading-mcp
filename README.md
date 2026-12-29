@@ -1,5 +1,7 @@
 # neuramance-trading-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-neuramancehq-neuramance-trading-mcp-4072c82c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-neuramancehq-neuramance-trading-mcp-4072c82c)
+
 Zero-dependency, read-only Model Context Protocol (MCP) stdio bridge unifying **17 tools** across Neuramance's three live public-domain market intelligence endpoints:
 
 - **EdgeTape** (`https://edgetape.neuramance.com/mcp`) — Polymarket depth, Kalshi movers & LIP pools, whale flows, cash merger arb, SPAC trust arb, bond call arb, structural yield rails
