@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuramance-trading-mcp"
+version = "1.0.0"
+description = "Zero-dependency read-only MCP stdio bridge for Neuramance EdgeTape, FilingPulse, and InsiderTape market intelligence endpoints."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Neuramance, LLC", email = "austin@neuramance.com" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "polymarket",
+  "kalshi",
+  "sec-edgar",
+  "finra",
+  "form-4",
+  "insider-trading",
+  "trading",
+  "quant"
+]
+
+[project.urls]
+Homepage = "https://edgetape.neuramance.com/"
+Repository = "https://github.com/NeuramanceHQ/neuramance-trading-mcp"
+
+[project.scripts]
+neuramance-trading-mcp = "neuramance_trading_mcp.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neuramance_trading_mcp = ["catalog.json"]

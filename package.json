@@ -1,0 +1,44 @@
+{
+  "name": "neuramance-trading-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency read-only MCP stdio bridge for Neuramance EdgeTape, FilingPulse, and InsiderTape market intelligence endpoints.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Neuramance, LLC <austin@neuramance.com>",
+  "homepage": "https://edgetape.neuramance.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NeuramanceHQ/neuramance-trading-mcp.git"
+  },
+  "bin": {
+    "neuramance-trading-mcp": "./bin/neuramance-trading-mcp.mjs"
+  },
+  "files": [
+    "bin/neuramance-trading-mcp.mjs",
+    "src/neuramance_trading_mcp/catalog.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/test_node.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "polymarket",
+    "kalshi",
+    "sec-edgar",
+    "finra",
+    "form-4",
+    "insider-trading",
+    "trading",
+    "quant",
+    "edgetape",
+    "filingpulse",
+    "insidertape"
+  ],
+  "dependencies": {}
+}

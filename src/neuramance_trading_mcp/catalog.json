@@ -1,0 +1,542 @@
+{
+  "server": {
+    "name": "neuramance-trading-mcp",
+    "version": "1.0.0",
+    "protocolVersion": "2024-11-05"
+  },
+  "access_links": {
+    "free_access_pass_usd": 0,
+    "free_access_pass_url": "https://whop.com/checkout/plan_HQ1oq4wOs8yhe",
+    "storefront_url": "https://whop.com/neuramance/",
+    "services": {
+      "edgetape": {
+        "mcp_url": "https://edgetape.neuramance.com/mcp",
+        "free_url": "https://edgetape.neuramance.com/go/free",
+        "trial_7d_url": "https://edgetape.neuramance.com/go/trial",
+        "env_key": "EDGETAPE_API_KEY"
+      },
+      "filingpulse": {
+        "mcp_url": "https://filingpulse.neuramance.com/mcp",
+        "free_url": "https://filingpulse.neuramance.com/go/free",
+        "trial_7d_url": "https://filingpulse.neuramance.com/go/trial",
+        "env_key": "FILINGPULSE_API_KEY"
+      },
+      "insidertape": {
+        "mcp_url": "https://insidertape.neuramance.com/mcp",
+        "free_url": "https://insidertape.neuramance.com/go/free",
+        "trial_7d_url": "https://insidertape.neuramance.com/go/trial",
+        "env_key": "INSIDERTAPE_API_KEY"
+      }
+    },
+    "shared_env_key": "NEURAMANCE_API_KEY",
+    "disclaimer": "Read-only public-domain market, prediction-market, and SEC EDGAR/FINRA telemetry for informational and research use only. Not investment, financial, legal, tax, or betting advice. No returns are implied or guaranteed."
+  },
+  "local_tools": [
+    {
+      "name": "get_neuramance_access_links",
+      "description": "Return official Neuramance read-only trading MCP endpoints, $0 Free Access Pass (no card required), 7-Day Free Trial URLs for EdgeTape, FilingPulse, and InsiderTape, and optional API key environment variable names.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "enum": [
+              "all",
+              "edgetape",
+              "filingpulse",
+              "insidertape"
+            ],
+            "description": "Optional filter for a single Neuramance service."
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "upstreams": [
+    {
+      "id": "edgetape",
+      "url": "https://edgetape.neuramance.com/mcp",
+      "env_key": "EDGETAPE_API_KEY",
+      "fallback_tools": [
+        {
+          "name": "get_prediction_movers",
+          "description": "Return the unified cross-venue live snapshot across Kalshi top movers, Kalshi LIP reward pools, Polymarket CLOB movers, and FilingPulse equity catalysts (60s cache). Read-only informational telemetry only, not investment or betting advice. Free preview returns top 5 rows per feed; pass Authorization: Bearer <whop_key> (Instant 30-Day Pass $19 one-time at https://edgetape.neuramance.com/go/pass, Pro $29/mo, or Desk $79/mo at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal) for up to 40 rows per feed.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Case-insensitive substring filter across titles, tickers, questions, and symbols."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum rows per feed (capped at 5 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_polymarket_markets",
+          "description": "Return active Polymarket CLOB markets ranked by 24h USD volume with yes_price, best_bid, best_ask, spread_cents, +/-10c bid/ask depth, orderbook_imbalance, and whale_order_usd. Read-only informational data. Free preview capped at 5 markets; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass) or Pro ($29/mo at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal) for up to 40 markets.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Filter by market question or slug."
+              },
+              "min_volume_24h": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Minimum 24-hour trading volume in USD."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum markets to return (capped at 5 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_kalshi_movers",
+          "description": "Return live Kalshi open markets sorted by 24h volume and open interest, plus active Kalshi Liquidity Incentive Program (LIP) reward pools with yes bid/ask, spread_cents, and target_size. Read-only informational telemetry. Free preview capped at 5 rows; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass) or Pro ($29/mo at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal) for up to 40 rows.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Filter by Kalshi ticker or title."
+              },
+              "include_pools": {
+                "type": "boolean",
+                "description": "Include active Kalshi LIP reward pools alongside movers (default true)."
+              },
+              "min_volume_24h": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Minimum 24-hour contract volume on Kalshi movers."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum rows per section (capped at 5 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_whale_flows",
+          "description": "Surface the largest resting CLOB whale orders and +/-10c orderbook imbalances on Polymarket alongside top-funded Kalshi LIP liquidity pools. Read-only public-domain market telemetry (not investment or betting advice). Free preview returns top 5 rows; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass) or Pro ($29/mo at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal) for up to 40 rows.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Filter by market question, slug, or ticker."
+              },
+              "min_whale_usd": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Minimum single resting whale order size in USD within +/-10c of mid."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum rows per section (capped at 5 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_structural_yield_rails",
+          "description": "Return Wasm64-verified and live idris-llvm --stdin-loop audited read-only structural yield and market-structure rails across Dual-DCM Polymarket US + Kalshi Joint KKT LIP pools, US CFTC Coinbase CDE 24/7 perpetual carry, Kalshi 1-cent tick-floor peer-reviewed certainty bonds, Tier-1 fiat-backed blue-chip DeFi + $10k-$1M NAV frontier, and live SEC EDGAR SC TO-I odd-lot priority tender offers with canonical receipt_sha256 and 5 freestanding 0-import .wasm kernel links. Informational telemetry only; no execution and no guaranteed returns. Free preview returns top 2 rows per rail; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass), Pro ($29/mo), or Desk ($79/mo) at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal for full L2 ladders, KKT weights, and full NAV frontier.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "rail": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "dual_dcm_lip",
+                  "coinbase_cde_carry",
+                  "kalshi_tick_floor_bonds",
+                  "multi_rail_defi_frontier",
+                  "sec_oddlot_tenders"
+                ],
+                "description": "Optional structural rail filter (default all)."
+              },
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Case-insensitive substring filter across rail rows."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum opportunities per rail (capped at 2 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_cash_merger_arb",
+          "description": "Return live SEC EDGAR DEFM14A, SC 14D9, and SC TO-T all-cash merger and tender arbitrage opportunities evaluated by EdgeTape's %default total Idris 2 MergerArbKernel (--stdin-loop + 0-import /.well-known/merger-arb-kernel.wasm) with exact-cent 2x-friction annualized IRR, implied close probability, downside break ratio, and mechanical rejection of non-binding, unfunded, mixed stock/CVR, or prorated deals without odd-lot priority. Read-only informational telemetry only (DRY_RUN_ONLY). Free preview returns top 2 admitted & rejected deals; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass), Pro ($29/mo), or Desk ($79/mo) at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal for full feeds.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Case-insensitive substring filter across ticker, issuer name, form, or reason."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum admitted and rejected deals to return (capped at 2 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_spac_trust_arb",
+          "description": "Return live SEC EDGAR 10-Q and XBRL companyfacts SPAC trust-floor redemption and liquidation arbitrage opportunities evaluated by EdgeTape's %default total Idris 2 SpacTrustKernel (--stdin-loop + 0-import /.well-known/spac-trust-kernel.wasm) with verified XBRL per-share redemption floor, trust balance, days to liquidation, and exact-cent 2x-friction excess yield over T-Bills. Read-only informational telemetry only (DRY_RUN_ONLY). Free preview returns top 2 admitted & rejected SPACs; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass), Pro ($29/mo), or Desk ($79/mo) at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal for full feeds.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Case-insensitive substring filter across ticker, issuer name, or reason."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum admitted and rejected SPACs to return (capped at 2 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_bond_call_arb",
+          "description": "Return live SEC EDGAR 8-K, 424B2, N-2, and 497 exchange-traded $25 baby-bond and preferred-stock call-redemption arbitrage opportunities evaluated by EdgeTape's %default total Idris 2 BondCallArbKernel (--stdin-loop + 0-import /.well-known/bond-call-arb-kernel.wasm) with exact-cent call price plus accrued interest, 2x-friction annualized yield-to-call over T-Bills, and mechanical rejection of unannounced, conditional, partial-lottery, OTC, or illiquid calls. Read-only informational telemetry only (DRY_RUN_ONLY). Free preview returns top 2 admitted & rejected calls; unlock Instant 30-Day Pass ($19 one-time at https://edgetape.neuramance.com/go/pass), Pro ($29/mo), or Desk ($79/mo) at https://whop.com/neuramance/edgetape-prediction-market-catalyst-terminal for full feeds.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Case-insensitive substring filter across ticker, issuer name, form, or reason."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40,
+                "description": "Maximum admitted and rejected calls to return (capped at 2 Free, 40 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "filingpulse",
+      "url": "https://filingpulse.neuramance.com/mcp",
+      "env_key": "FILINGPULSE_API_KEY",
+      "fallback_tools": [
+        {
+          "description": "Read Brier-calibrated, anti-chase gated US public-domain swing signals from intel_overlay.json. Keyless free tier (15 req/min). Start a 7-day free trial at https://filingpulse.neuramance.com/go/trial or $0 Free Pass at https://filingpulse.neuramance.com/go/free or $19 30-day pass at https://filingpulse.neuramance.com/go/pass for 300 req/min.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "Optional maximum number of signals to return.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "description": "Optional ticker filter (case-insensitive).",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "get_calibrated_intel_signals"
+        },
+        {
+          "description": "Read live forward Brier score and rank IC calibration leaderboard from intel_score.json. Keyless free tier. Start a 7-day free trial at https://filingpulse.neuramance.com/go/trial or $0 Free Pass at https://filingpulse.neuramance.com/go/free or $19 30-day pass at https://filingpulse.neuramance.com/go/pass for 300 req/min.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "get_brier_leaderboard"
+        },
+        {
+          "description": "Read live PaperOnly arena scoreboard, oracle health, CPCV/PBO, and aggregate API telemetry from cybernetics/state.json. Keyless free tier. Start a 7-day free trial at https://filingpulse.neuramance.com/go/trial or $0 Free Pass at https://filingpulse.neuramance.com/go/free or $19 30-day pass at https://filingpulse.neuramance.com/go/pass for 300 req/min.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "get_cybernetics_state"
+        },
+        {
+          "description": "Live on-demand SEC EDGAR lookup for any US ticker returning the latest 8-K, 10-Q, and 10-K filings with item codes, dates, accession number, description, and exact SEC EDGAR URL. Keyless free tier (15 req/min). Start a 7-day free trial at https://filingpulse.neuramance.com/go/trial or $0 Free Pass at https://filingpulse.neuramance.com/go/free or $19 30-day pass at https://filingpulse.neuramance.com/go/pass for 300 req/min.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "default": 5,
+                "description": "Maximum number of latest 8-K/10-Q/10-K filings to return (1..=20).",
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "description": "US stock ticker symbol (e.g. TSLA, PLTR, AMD, MSTR, BRK.B).",
+                "pattern": "^[A-Za-z0-9.-]{1,10}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "lookup_sec_8k"
+        },
+        {
+          "description": "Live on-demand FINRA Reg SHO CNMS daily short volume lookup for any US ticker returning daily short volume, exempt volume, total volume, and short_ratio. Keyless free tier (15 req/min). Start a 7-day free trial at https://filingpulse.neuramance.com/go/trial or $0 Free Pass at https://filingpulse.neuramance.com/go/free or $19 30-day pass at https://filingpulse.neuramance.com/go/pass for 300 req/min.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "days": {
+                "default": 5,
+                "description": "Number of latest trading days to inspect (1..=20).",
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "description": "US equity or ETF ticker symbol (e.g. TSLA, PLTR, AMD, MSTR, SPY).",
+                "pattern": "^[A-Za-z0-9.-]{1,10}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "lookup_finra_short_volume"
+        }
+      ]
+    },
+    {
+      "id": "insidertape",
+      "url": "https://insidertape.neuramance.com/mcp",
+      "env_key": "INSIDERTAPE_API_KEY",
+      "fallback_tools": [
+        {
+          "name": "get_insider_clusters",
+          "description": "Return 14-day multi-insider SEC EDGAR Form 4 open-market purchase clusters (code P) ranked by distinct insider count and total USD bought. Read-only public-domain SEC XML telemetry (informational only, not investment advice). Free preview returns top 10 clusters; pass Authorization: Bearer <key> (Instant 30-Day Pass $19 one-time at https://insidertape.neuramance.com/go/pass, CSV Pass $19 at https://insidertape.neuramance.com/go/csv_pass, Pro $29/mo, or Desk $79/mo at https://whop.com/neuramance/insidertape-live-sec-form-4-cluster-buys-13d-13g-whale-terminal/) for up to 100 clusters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "min_insiders": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "description": "Minimum distinct insiders buying the same issuer (default 1; use 2 for multi-insider clusters)."
+              },
+              "min_buy_usd": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Minimum aggregate open-market buy value in USD."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "Maximum clusters to return (capped at 10 on Free tier, 100 on Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_insider_filings",
+          "description": "Search live SEC EDGAR Form 4, Schedule 13D, Schedule 13G, and Form 144 XML filings with ticker, issuer, insider role, transaction code, USD value, and official sec.gov links. Read-only informational data only, not investment advice. Free preview returns up to 15 filings; pass Authorization: Bearer <key> (Instant 30-Day Pass $19 one-time at https://insidertape.neuramance.com/go/pass, CSV Pass $19 at https://insidertape.neuramance.com/go/csv_pass, or Pro $29/mo at https://whop.com/neuramance/insidertape-live-sec-form-4-cluster-buys-13d-13g-whale-terminal/) for up to 500 filings plus min_value and min_cluster filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Free-text search across ticker, issuer name, insider name, and role."
+              },
+              "form": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "form4",
+                  "13d",
+                  "13g",
+                  "144",
+                  "cluster"
+                ],
+                "description": "Filter by normalized SEC form type or multi-insider Form 4 buy cluster."
+              },
+              "tx_code": {
+                "type": "string",
+                "maxLength": 12,
+                "description": "Form 4 transaction code filter (e.g. P for open-market buy, S for sale)."
+              },
+              "ticker": {
+                "type": "string",
+                "maxLength": 16,
+                "description": "Exact issuer trading symbol filter (e.g. AAPL)."
+              },
+              "min_value": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Minimum USD transaction value (Pro/Desk tier)."
+              },
+              "min_cluster": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Minimum distinct insiders in 14-day cluster (Pro/Desk tier)."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000,
+                "description": "Maximum filings to return (capped at 15 Free, 500 Pro, 2000 Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_whale_13d_filings",
+          "description": "Fetch fresh SEC Schedule 13D / 13D/A activist 5%+ beneficial ownership filings (and optionally Schedule 13G passive 5%+ institutional stakes) with reporting entity, share count, percent of class, and official sec.gov XML URLs. Read-only informational data. Free preview capped at 15 filings; unlock Instant 30-Day Pass ($19 one-time at https://insidertape.neuramance.com/go/pass), CSV Pass ($19 at https://insidertape.neuramance.com/go/csv_pass), or Pro ($29/mo at https://whop.com/neuramance/insidertape-live-sec-form-4-cluster-buys-13d-13g-whale-terminal/).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "include_13g": {
+                "type": "boolean",
+                "description": "Include Schedule 13G passive 5%+ institutional filings alongside 13D (default true)."
+              },
+              "q": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Filter by reporting entity, issuer name, or ticker."
+              },
+              "ticker": {
+                "type": "string",
+                "maxLength": 16,
+                "description": "Exact issuer trading symbol filter."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "description": "Maximum filings to return (capped at 15 Free, 500 Pro/Desk)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        }
+      ]
+    }
+  ]
+}
