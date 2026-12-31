@@ -2,8 +2,8 @@
 
 Zero-dependency, read-only Model Context Protocol (MCP) stdio bridge unifying **17 tools** across Neuramance's three live public-domain market intelligence endpoints:
 
-- **EdgeTape** (`https://edgetape.neuramance.com/mcp`) — Polymarket depth, Kalshi movers & LIP pools, whale flows, cash merger arb, SPAC trust arb, bond call arb, structural yield rails
-- **FilingPulse** (`https://filingpulse.neuramance.com/mcp`) — SEC EDGAR 8-K catalysts, FINRA short-volume surges, calibrated signal ledger & Brier leaderboard
+- **EdgeTape** (`https://edgetape.neuramance.com/mcp`) — Polymarket depth, Kalshi movers & LIP pools, whale flows, cash merger arb, SPAC trust arb, bond call arb, structural yield rails backed by **8/8** zero-GMP `0BSD` `0`-import Idris 2 Wasm64 kernels (`idris-llvm f78178b2`)
+- **FilingPulse** (`https://filingpulse.neuramance.com/mcp`) — SEC EDGAR 8-K catalysts, FINRA short-volume surges, calibrated signal ledger & Brier leaderboard backed by **6/6** zero-GMP `0BSD` `0`-import Idris 2 Wasm64 kernels (`idris-llvm f78178b2`)
 - **InsiderTape** (`https://insidertape.neuramance.com/mcp`) — SEC Form 4 insider cluster buys, insider filings, and Schedule 13D/13G whale stakes
 
 Works out of the box on the **free tier** with zero API key, zero npm dependencies, and zero PyPI dependencies.
@@ -70,7 +70,8 @@ claude mcp add neuramance-trading -- npx -y github:NeuramanceHQ/neuramance-tradi
 
 Start immediately with zero credit card or unlock higher rate limits and full feeds across all 9 Neuramance APIs/MCPs:
 
-- **$19 Unified All-Access 30-Day Pass (1 key unlocks all 9 Neuramance APIs/MCPs, one-time, zero recurring):** https://edgetape.neuramance.com/go/all-access
+- **$19 30-Day Instant All-Access Pass (Stripe — one-time, zero recurring, 1 key unlocks all 9 Neuramance APIs/MCPs & 14 OpenVSX extensions):** https://edgetape.neuramance.com/go/pass
+- **$19 Unified All-Access 30-Day Pass (Whop — one-time, zero recurring, 50% affiliates):** https://edgetape.neuramance.com/go/all-access
 - **$0 Free Access Pass (no card required):** https://whop.com/checkout/plan_HQ1oq4wOs8yhe
 - **EdgeTape 7-Day Free Trial ($0 today, then $29/mo):** https://edgetape.neuramance.com/go/trial
 - **FilingPulse 7-Day Free Trial ($0 today, then $29/mo):** https://filingpulse.neuramance.com/go/trial
